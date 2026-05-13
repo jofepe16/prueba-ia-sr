@@ -1,0 +1,10 @@
+artifact_location: file:///Users/jhonnyfernandopenagaray/Downloads/prueba_axa/mlruns/526544063408588072/models/m-7f59f7102a9143c09a24182a407b6b7b/artifacts
+creation_timestamp: 1778639717592
+experiment_id: '526544063408588072'
+last_updated_timestamp: 1778639721518
+model_id: m-7f59f7102a9143c09a24182a407b6b7b
+model_type: null
+name: sklearn_model
+source_run_id: e006d00c5dc5490794241ae10edac0ba
+status: 2
+status_message: null

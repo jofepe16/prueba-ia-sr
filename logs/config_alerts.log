@@ -1,0 +1,1 @@
+{"timestamp": "2026-05-13T04:28:17.992639Z", "message": "Validación de configuración fallida", "context": {"path": "/private/tmp/parametros_modelo_invalid.xlsx", "issues": ["threshold_score_low sobre el máximo 600.0"]}}

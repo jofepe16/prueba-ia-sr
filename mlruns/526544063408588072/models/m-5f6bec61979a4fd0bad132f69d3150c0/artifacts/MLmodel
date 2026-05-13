@@ -1,0 +1,22 @@
+artifact_path: file:///Users/jhonnyfernandopenagaray/Downloads/prueba_axa/mlruns/526544063408588072/models/m-5f6bec61979a4fd0bad132f69d3150c0/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.9.0
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.6.1
+mlflow_version: 3.1.4
+model_id: m-5f6bec61979a4fd0bad132f69d3150c0
+model_size_bytes: 2517
+model_uuid: m-5f6bec61979a4fd0bad132f69d3150c0
+prompts: null
+run_id: 96855c08f5bf485980ab9d4cbe035bce
+utc_time_created: '2026-05-13 02:25:12.221311'

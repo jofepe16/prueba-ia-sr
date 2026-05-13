@@ -1,0 +1,3 @@
+{"timestamp": "2026-05-13T02:10:28.659092Z", "message": "Validación de calidad fallida", "context": {"step": "clients_quality", "issues": ["Al menos un campo tiene más del 30% de valores nulos (50%)"]}}
+{"timestamp": "2026-05-13T03:42:06.612658Z", "message": "Validación de calidad fallida", "context": {"step": "clients_quality", "issues": ["Al menos un campo tiene más del 30% de valores nulos (50%)"]}}
+{"timestamp": "2026-05-13T03:45:27.418180Z", "message": "Validación de calidad fallida", "context": {"step": "clients_quality", "issues": ["Al menos un campo tiene más del 30% de valores nulos (50%)"]}}

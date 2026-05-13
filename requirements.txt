@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pandas
+openpyxl
+pyarrow
+scikit-learn
+mlflow
+pydantic
+python-multipart
+sqlalchemy
+python-dotenv
+httpx

@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/jhonnyfernandopenagaray/Downloads/prueba_axa/mlruns/526544063408588072/96855c08f5bf485980ab9d4cbe035bce/artifacts
+end_time: 1778639118102
+entry_point_name: ''
+experiment_id: '526544063408588072'
+lifecycle_stage: active
+run_id: 96855c08f5bf485980ab9d4cbe035bce
+run_name: retrain_20260513_022511
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1778639112144
+status: 3
+tags: []
+user_id: jhonnyfernandopenagaray
