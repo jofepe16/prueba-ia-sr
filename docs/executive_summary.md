@@ -1,57 +1,45 @@
-# Guia ejecutiva de sustentacion
+# Resumen Ejecutivo - Prueba Ingeniero Sr de Inteligencia Artificial
 
-## 1. Resumen ejecutivo
+## 1. Objetivo
 
-Este prototipo demuestra una plataforma minima para operar pipelines ETL, modelos ML y agentes de diagnostico sobre fuentes reales. La solucion responde a tres problemas del enunciado: ETLs fragiles sin trazabilidad, modelos sin observabilidad y dependencia operativa de Excel.
+Este prototipo aborda tres retos operativos descritos en la prueba técnica:
 
-El proyecto implementa:
+- Pipelines ETL frágiles, con poca trazabilidad y diagnóstico difícil.
+- Modelos de machine learning sin observabilidad, versionamiento ni seguimiento de métricas.
+- Dependencias operativas en archivos Excel usados como fuente de datos o configuración.
 
-- Pipeline ETL multi-paso con logs JSON y alertas.
-- Registro y versionamiento de modelos con MLflow local.
-- Agentes operativos para diagnosticar ETL y salud de modelos.
-- Verificador de grounding para reducir respuestas no fundamentadas.
-- API REST con FastAPI.
-- Loader validado para configuracion Excel.
-- Dockerfile y docker-compose para ejecutar API y MLflow.
+La solución implementa un flujo integral con ETL monitoreado, registro de modelos en MLflow, agentes operativos con verificación de grounding, API REST, configuración validada desde Excel y empaquetamiento con Docker.
 
-La idea central es que el LLM no sea la fuente de verdad. Los agentes consultan logs, MLflow y configuracion real; Ollama se usa de forma opcional para redactar respuestas en lenguaje natural. Si Ollama falla, existe fallback deterministico.
+## 2. Componentes Implementados
 
-## 2. Mapeo contra el PDF
+| Componente | Archivos principales | Propósito |
+| --- | --- | --- |
+| ETL | `src/etl/pipeline.py`, `src/etl/steps.py`, `src/etl/logger.py` | Extraer, transformar, validar, cargar y registrar ejecución |
+| MLflow | `src/ml/retrain.py`, `src/ml/mlflow_client.py` | Reentrenar, registrar métricas, artefactos y versiones |
+| Agentes | `src/agents/` | Diagnóstico ETL, salud de modelos, grounding y orquestación |
+| API | `src/api/app.py`, `src/api/schemas.py` | Exponer endpoints operativos con FastAPI |
+| Configuración | `src/config/config_loader.py` | Leer y validar `config/parametros_modelo.xlsx` |
+| Infraestructura | `Dockerfile`, `docker-compose.yml` | Ejecutar API y MLflow en contenedores |
+| Documentación | `README.md`, `agent_card.md`, `architecture_proposal.md` | Guía de ejecución, agentes y arquitectura objetivo |
 
-| Requisito | Implementacion |
-| --- | --- |
-| ETL multi-paso | `src/etl/pipeline.py`, `src/etl/steps.py` |
-| Logs JSON y alertas | `logs/etl_pipeline.log`, `logs/etl_alerts.log` |
-| Datos Excel/CSV | `data/clients.xlsx`, `data/transacciones.csv` |
-| Modelo simple | `LogisticRegression` en `src/ml/retrain.py` |
-| MLflow local | `mlruns/`, Model Registry `credit_model` |
-| Reentrenamiento | `retrain_model()` lee datos frescos, entrena y compara |
-| Agente monitor ETL | `src/agents/monitor.py` |
-| Agente salud modelo | `src/agents/model_health.py` |
-| Grounding | `src/agents/grounding.py` |
-| Orquestador | `src/agents/orchestrator.py` |
-| AgentOps | `logs/agent_traces.log` |
-| API REST | `src/api/app.py` |
-| Configuracion Excel | `src/config/config_loader.py` |
-| Docker | `Dockerfile`, `docker-compose.yml` |
-| Documentacion | `README.md`, `agent_card.md`, `architecture_proposal.md` |
-
-## 3. Arquitectura de la solucion
+## 3. Flujo de Solución
 
 ```text
 Excel + CSV
    |
    v
-Pipeline ETL
+Pipeline ETL con validaciones
    |
    +-- SQLite / Parquet
-   +-- logs estructurados
+   +-- logs JSON
+   +-- alertas
    |
    v
 Reentrenamiento ML
    |
    +-- MLflow Tracking
    +-- Model Registry
+   +-- artefactos
    |
    v
 Agentes operativos
@@ -61,78 +49,57 @@ Agentes operativos
    +-- Verificador grounding
    |
    v
-FastAPI
+API REST FastAPI
 ```
 
-## 4. ETL y monitoreo
+## 4. ETL con Monitoreo
 
-El ETL esta dividido en pasos independientes:
+El pipeline ETL está dividido en funciones independientes:
 
 - `extract_clients`: lee `data/clients.xlsx`.
 - `extract_transactions`: lee `data/transacciones.csv`.
-- `transform_data`: normaliza columnas, convierte tipos, limpia datos, elimina registros invalidos y une fuentes.
+- `transform_data`: normaliza columnas, convierte tipos, limpia datos y une fuentes.
 - `load_data`: escribe el resultado en SQLite o Parquet.
 
 Cada paso registra:
 
-- `step_name`
-- `status`
-- `start_time`
-- `end_time`
-- `duration_seconds`
-- `rows_in`
-- `rows_out`
-- `error_message`
+- nombre del paso;
+- estado de ejecución;
+- hora de inicio y fin;
+- duración;
+- filas de entrada y salida;
+- mensaje de error si aplica.
 
-Las validaciones de calidad detectan campos con mas de 30% de nulos y textos excesivamente largos. Cuando hay problemas, se registra alerta en `logs/etl_alerts.log`.
+Los logs quedan en `logs/etl_pipeline.log` y las alertas de calidad en `logs/etl_alerts.log`.
 
-Frase para sustentacion:
+## 5. MLflow y Reentrenamiento
 
-> El pipeline no solo transforma datos; tambien deja evidencia operacional de que ocurrio, cuanto tardo, cuantas filas proceso y que alertas de calidad aparecieron.
+El módulo `src/ml/retrain.py` entrena un modelo `LogisticRegression` usando los datos generados por el ETL. La implementación registra en MLflow:
 
-## 5. MLflow y reentrenamiento
+- parámetros del modelo;
+- métricas de evaluación;
+- artefacto serializado;
+- versión en Model Registry;
+- tags comparativos contra la versión anterior.
 
-El script `src/ml/retrain.py` usa los datos generados por el ETL para entrenar un modelo simple de clasificacion de riesgo.
+El objetivo no es optimizar el desempeño del modelo, sino demostrar observabilidad, trazabilidad, versionamiento y comparación entre ejecuciones.
 
-Registra en MLflow:
+## 6. Sistema Multi-Agente
 
-- Parametros: `model_type`, `solver`, `max_iter`.
-- Metricas: `accuracy`, `f1_score`, `precision`, `recall`.
-- Artefactos: modelo serializado.
-- Model Registry: nuevas versiones de `credit_model`.
-- Tags comparativos: version anterior, deltas de metricas y recomendacion.
+La solución implementa agentes operativos especializados:
 
-Es normal que las metricas sean iguales cuando se usa el mismo dataset, misma semilla y mismo modelo. Lo importante para la prueba es demostrar tracking, versionamiento y comparacion.
+- `pipeline_monitor`: analiza logs ETL y diagnostica fallas, alertas y cuellos de botella.
+- `model_health`: consulta MLflow y reporta estado, métricas y recomendación del modelo.
+- `grounding_verifier`: valida que la respuesta esté soportada por fuentes reales.
+- `orchestrator`: recibe la consulta, selecciona el agente correcto y registra la trazabilidad.
 
-Frase para sustentacion:
+Los agentes pueden generar respuestas con Ollama local si `USE_LOCAL_LLM=true`. Si Ollama no está disponible, usan fallback determinístico basado en reglas. La respuesta indica el modo usado mediante `generation_mode`.
 
-> La sofisticacion del modelo no es el foco; el foco es que el entrenamiento sea observable, versionado y comparable contra ejecuciones anteriores.
-
-## 6. Agentes con Ollama y fallback
-
-La Parte 3 se implementa como agentes operativos ligeros:
-
-- `pipeline_monitor`: diagnostica ejecuciones ETL desde logs.
-- `model_health`: consulta MLflow y evalua la ultima version del modelo.
-- `grounding_verifier`: valida si la respuesta esta soportada por datos reales.
-- `orchestrator`: enruta la pregunta al agente correcto y registra la traza.
-
-Ollama es opcional. Cuando `USE_LOCAL_LLM=true`, el agente construye un prompt con contexto real y Ollama redacta la respuesta. Si Ollama no esta disponible o tarda demasiado, el sistema usa fallback por reglas.
-
-La respuesta indica el origen con:
-
-- `generation_mode: "ollama"`
-- `generation_mode: "fallback_rules"`
-
-Frase para sustentacion:
-
-> Los agentes no son un chatbot generico. Son agentes especializados que consultan fuentes reales, razonan sobre el estado operativo y dejan trazabilidad.
+Cada ejecución de agente registra trazas en `logs/agent_traces.log`, incluyendo `trace_id`, agente usado, latencia, fuentes consultadas, pasos de razonamiento y grounding score.
 
 ## 7. API REST
 
-La API se implementa con FastAPI en `src/api/app.py`.
-
-Endpoints:
+La API está implementada con FastAPI y expone:
 
 - `GET /health`
 - `POST /etl/run`
@@ -140,108 +107,52 @@ Endpoints:
 - `GET /model/status`
 - `GET /metrics`
 
-Ejemplo:
+Esto permite ejecutar el pipeline, consultar agentes, revisar estado del modelo y obtener métricas operativas.
 
-```bash
-curl -X POST http://127.0.0.1:8000/agent/query \
-  -H 'Content-Type: application/json' \
-  -d '{"query": "¿qué pasó en la última ejecución del ETL?"}'
-```
+## 8. Configuración Excel
 
-## 8. Configuracion Excel y migracion
-
-El archivo `config/parametros_modelo.xlsx` representa una dependencia operativa comun: parametros administrados en Excel.
+El archivo `config/parametros_modelo.xlsx` centraliza parámetros operativos como umbrales, mapeos y fechas de corte.
 
 `src/config/config_loader.py`:
 
 - lee el Excel;
-- valida esquema;
+- valida columnas esperadas;
 - valida tipos y rangos;
-- genera alertas en `logs/config_alerts.log` si algo queda fuera de rango;
-- expone `ModelConfig` como dataclass tipado.
+- expone una dataclass `ModelConfig`;
+- registra alertas en `logs/config_alerts.log` si detecta valores fuera de rango.
 
-Estrategia de migracion:
-
-1. Congelar y versionar el esquema actual.
-2. Migrar a YAML/JSON versionado o tabla administrada.
-3. Validar cambios en CI o PR.
-4. Exponer parametros via servicio interno o tabla Delta/SQL.
-5. Mantener compatibilidad temporal con Excel durante la transicion.
+La estrategia propuesta para producción es migrar progresivamente esta configuración a YAML/JSON versionado, tabla administrada o servicio interno de configuración.
 
 ## 9. Docker
 
-El `Dockerfile` empaqueta la aplicacion sobre `python:3.11-slim`, instala dependencias y ejecuta FastAPI con Uvicorn.
+El `Dockerfile` empaqueta el código sobre `python:3.11-slim`, instala dependencias y ejecuta la API con Uvicorn.
 
 `docker-compose.yml` levanta:
 
-- `api`: FastAPI en puerto 8000.
-- `mlflow`: MLflow en puerto 5000 con backend SQLite.
-- Volumen compartido `./mlruns:/app/mlruns` para persistir artefactos.
+- `api`: FastAPI en puerto 8000;
+- `mlflow`: MLflow en puerto 5000;
+- volumen compartido `./mlruns:/app/mlruns` para artefactos y tracking.
 
-Comando:
+## 10. Arquitectura Objetivo
 
-```bash
-docker compose up --build
-```
+La propuesta de producción contempla:
 
-## 10. Demo sugerida en vivo
-
-1. Levantar API:
-
-```bash
-uvicorn src.api.app:app --reload --host 0.0.0.0 --port 8000
-```
-
-2. Levantar MLflow:
-
-```bash
-mlflow ui --backend-store-uri ./mlruns --port 5000
-```
-
-3. Ejecutar ETL:
-
-```bash
-curl -X POST http://127.0.0.1:8000/etl/run
-```
-
-4. Reentrenar:
-
-```bash
-.venv/bin/python -c "from src.ml.retrain import retrain_model; import json; print(json.dumps(retrain_model(), indent=2, ensure_ascii=False))"
-```
-
-5. Consultar agente:
-
-```bash
-curl -X POST http://127.0.0.1:8000/agent/query \
-  -H 'Content-Type: application/json' \
-  -d '{"query": "¿cómo está el modelo de crédito?"}'
-```
-
-6. Mostrar trazas:
-
-```bash
-tail -n 5 logs/agent_traces.log
-```
-
-## 11. Trade-offs
-
-- Se usa un modelo simple porque el foco es observabilidad y versionamiento.
-- El grounding es heuristico; en produccion se puede mejorar con embeddings o evaluadores externos.
-- El orquestador usa reglas simples; LangGraph seria util si el flujo creciera a herramientas dinamicas, memoria o ciclos multi-paso.
-- Ollama evita costos de API, pero requiere recursos locales y puede tardar.
-- Excel se mantiene por compatibilidad, pero queda encapsulado para facilitar migracion.
-
-## 12. Evolucion a produccion
-
-- Databricks Jobs para ETL y entrenamiento.
+- Databricks Jobs para orquestación ETL y entrenamiento.
 - Delta Lake como capa de datos.
 - MLflow gestionado en Databricks o self-hosted en AKS.
 - Azure Key Vault para secretos.
-- Azure Monitor / Application Insights para observabilidad.
-- AgentOps real con LangSmith, OpenTelemetry o datastore propio.
-- Migracion progresiva de `.bat`, SQL y Excel hacia jobs versionados.
+- Azure Monitor / Application Insights para métricas y logs.
+- AgentOps con LangSmith, OpenTelemetry o trazabilidad custom.
+- Migración progresiva de `.bat`, SQL y Excel hacia jobs versionados.
 
-## 13. Cierre
+## 11. Decisiones y Trade-offs
 
-Este prototipo prioriza claridad, trazabilidad y pragmatismo. La solucion no intenta construir un sistema excesivamente complejo; demuestra como pasar de procesos fragiles a una arquitectura observable, versionada y asistida por agentes.
+- Se priorizó claridad y trazabilidad sobre sofisticación del modelo.
+- El LLM se usa como capa opcional de redacción, no como fuente de verdad.
+- El sistema conserva fallback determinístico para evitar dependencia dura de Ollama.
+- El grounding es heurístico y puede evolucionar a embeddings o evaluadores externos.
+- El uso de SQLite y MLflow local facilita reproducibilidad en un entorno de prueba.
+
+## 12. Conclusión
+
+El prototipo demuestra una base funcional para operar pipelines y modelos con mayor trazabilidad. La solución integra ingeniería de datos, MLflow, agentes especializados, grounding, API REST, Docker y documentación de arquitectura, manteniendo un diseño pragmático y extensible para una futura implementación en producción.
